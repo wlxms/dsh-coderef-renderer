@@ -116,12 +116,13 @@ export const STYLES = [
 				".dcr-open-indicator { position:fixed; z-index:10000; left:50%; bottom:146px; transform:translateX(-50%); display:flex; align-items:center; gap:8px; max-width:min(78vw,420px); padding:7px 13px 7px 10px; border:0.5px solid var(--dsw-alias-border-l1); border-radius:999px; background:var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-base,#1b1b1c)); color:var(--dsw-alias-label-secondary); font-size:12px; box-shadow:0 8px 24px rgba(0,0,0,.2); }",
 				".dcr-open-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }",
 				// Reference context menu
-				".dcr-menu { position:fixed; z-index:9999; min-width:210px; max-width:320px; padding:5px; border-radius:10px; border:0.5px solid var(--dsw-alias-border-l1); background:var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-base,#1b1b1c)); box-shadow:0 10px 28px rgba(0,0,0,.28); font-size:12px; }",
+				".dcr-menu { position:fixed; z-index:1100; box-sizing:border-box; min-width:164px; max-width:320px; padding:2px; border:0; border-radius:7px; background:var(--dsw-specific-menu,var(--dsw-alias-bg-overlay,var(--dsw-alias-bg-base,#1b1b1c))); box-shadow:var(--dsw-elevation-prominent,0 10px 28px rgba(0,0,0,.28)); font-size:12px; }",
 				".dcr-menu-title { padding:5px 8px 4px; color:var(--dsw-alias-label-tertiary); font-size:10.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }",
-				".dcr-menu-sep { height:0.5px; margin:4px 6px; background:var(--dsw-alias-border-l1); }",
-				".dcr-menu button { display:flex; align-items:center; gap:8px; width:100%; padding:6px 8px; border:none; border-radius:6px; background:none; color:var(--dsw-alias-label-primary); font:inherit; cursor:pointer; text-align:left; }",
+				".dcr-menu-sep { height:0.5px; margin:2px; background:var(--dsw-alias-border-l1); }",
+				".dcr-menu button { display:flex; align-items:center; gap:6px; width:100%; min-height:26px; padding:3px 7px; border:none; border-radius:5px; background:none; color:var(--dsw-alias-label-primary); font:inherit; font-size:12px; line-height:18px; cursor:pointer; text-align:left; }",
 				".dcr-menu button:hover { background:var(--dsw-alias-interactive-bg-hover); }",
 				".dcr-menu button[disabled] { opacity:.45; cursor:default; }",
+				".dcr-menu-icon { display:inline-flex; flex:none; width:14px; height:14px; color:var(--dsw-alias-label-tertiary); }",
 				// Command chips + toast: independent pill is fine; explicit zero
 				// margin and a 22px box keep it inside the 24px text line.
 				".dcr-command-chip { display:inline-flex; align-items:center; gap:1px; box-sizing:border-box; height:20px; line-height:1; margin:0 1px !important; padding:0 6px !important; border:0.5px solid var(--dsw-alias-border-l1) !important; border-radius:7px; background:var(--dsw-alias-bg-base,rgba(127,127,127,.04)) !important; color:var(--dsw-alias-label-primary) !important; font-family:var(--ds-font-family-code) !important; font-size:0.875em !important; font-weight:400 !important; vertical-align:middle; white-space:nowrap; }",
@@ -134,6 +135,7 @@ export const STYLES = [
 				"pre code > .line.dsh-coderef-line-ping { display:block; }",
 				"@keyframes dsh-coderef-ping { 0% { background:rgba(84,150,255,0.55); } 45% { background:rgba(84,150,255,0.24); } 100% { background:rgba(84,150,255,0.18); } }",
 			].join('\n')
+
 
 
 

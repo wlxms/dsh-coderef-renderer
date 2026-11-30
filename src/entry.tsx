@@ -1042,7 +1042,7 @@ function ReferenceMenu({ menu, props, onClose }: { menu: any; props: any; onClos
 
 function ReferenceMenuPanel({ menu, onClose }: { menu: any; props: any; onClose: () => void }): ReactNode {
   const panelRef = useRef<HTMLDivElement | null>(null)
-  const width = 240
+  const width = 180
   const left = Math.max(8, Math.min(menu.x, (typeof window === 'undefined' ? 1200 : window.innerWidth) - width - 8))
   const top = Math.max(8, Math.min(menu.y, (typeof window === 'undefined' ? 800 : window.innerHeight) - 120))
   useEffect(() => {
@@ -1074,9 +1074,8 @@ function ReferenceMenuPanel({ menu, onClose }: { menu: any; props: any; onClose:
     role: 'menu',
     'data-coderef-menu': 'true',
     ref: panelRef,
-    style: { left: `${left}px`, top: `${top}px`, width: `${width}px` },
+    style: { left: `${left}px`, top: `${top}px` },
   },
-  createElement('div', { className: 'dcr-menu-title', title: menu.file }, menu.file),
   createElement('button', {
     type: 'button',
     role: 'menuitem',
