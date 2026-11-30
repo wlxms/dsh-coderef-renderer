@@ -358,7 +358,7 @@ function renderTextMentions(
           onClick={mention.open}
         >
           <CommandPromptIcon />
-          {mention.label}
+          <span className="dcr-ref-inline-text">{mention.label}</span>
         </button>,
       )
     } else {
@@ -383,7 +383,7 @@ function renderTextMentions(
           }}
         >
           <LinkIcon kind={classifyLinkPath(mention.label)} className={css.linkIcon} />
-          {mention.label}
+          <span className="dcr-ref-inline-text">{mention.label}</span>
         </button>,
       )
     }
@@ -438,7 +438,7 @@ function renderNode(node: Md.RootContent, key: Key, context: MarkdownRenderConte
             }}
           >
             <LinkIcon kind={classifyLinkPath(text)} className={css.linkIcon} />
-            {text}
+            <span className="dcr-ref-inline-text">{text}</span>
           </button>
         )
       }
@@ -474,7 +474,7 @@ function renderNode(node: Md.RootContent, key: Key, context: MarkdownRenderConte
               onClick={() => { command.run() }}
             >
               <CommandPromptIcon />
-              {value}
+              <span className="dcr-ref-inline-text">{value}</span>
             </button>
           </code>
         )
@@ -500,7 +500,7 @@ function renderNode(node: Md.RootContent, key: Key, context: MarkdownRenderConte
               }}
             >
               <LinkIcon kind={classifyLinkPath(value)} className={css.linkIcon} />
-              {value}
+              <span className="dcr-ref-inline-text">{value}</span>
             </button>
           </code>
         )
@@ -541,7 +541,7 @@ function renderNode(node: Md.RootContent, key: Key, context: MarkdownRenderConte
             onClick={() => links.open(node.url)}
           >
             {isCommand ? <CommandPromptIcon /> : <LinkIcon kind={classifyLinkPath(target)} className={css.linkIcon} />}
-            {renderChildren(node.children, { ...context, inLink: true })}
+            <span className="dcr-ref-inline-text">{renderChildren(node.children, { ...context, inLink: true })}</span>
           </button>
         )
       }
