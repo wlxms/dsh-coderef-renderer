@@ -16,7 +16,7 @@
  */
 import { Component, createElement, Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { DisclosureRow, IconThinkOutline14, Menu } from '@deepseek-ai/dsh-client-ui-primitives'
+import { DisclosureRow, IconThinkOutline14 } from '@deepseek-ai/dsh-client-ui-primitives'
 import { MarkdownText } from './fork/MarkdownText.tsx'
 import type { MarkdownCommandMentions, MarkdownFileMentions, MarkdownLabels, MarkdownTextMentions, TextMention } from './fork/render.tsx'
 import { STYLES } from './styles.ts'
@@ -1034,17 +1034,33 @@ function relativeForFooter(absPath: string, cwd: string | undefined): string {
   return normalized.startsWith(`${root}/`) ? normalized.slice(root.length + 1) : normalized
 }
 
-/** Right-click menu: native DSH Menu; external IDEs are intentionally absent. */
+/** Right-click menu: local DOM menu, so a primitives version cannot break Markdown. */
 function ReferenceMenu({ menu, props, onClose }: { menu: any; props: any; onClose: () => void }): ReactNode {
-  if (menu === null || Menu === undefined) return null
+  if (menu === null) return null
+  return createElement(ReferenceMenuPanel, { menu, props, onClose })
+}
+
+function ReferenceMenuPanel({ menu, onClose }: { menu: any; props: any; onClose: () => void }): ReactNode {
+  const panelRef = useRef<HTMLDivElement | null>(null)
   const width = 240
   const left = Math.max(8, Math.min(menu.x, (typeof window === 'undefined' ? 1200 : window.innerWidth) - width - 8))
   const top = Math.max(8, Math.min(menu.y, (typeof window === 'undefined' ? 800 : window.innerHeight) - 120))
-  const items: any[] = [
-    { id: 'explorer', label: '在资源管理器中打开', icon: createElement(FolderMenuIcon) },
-    { type: 'separator', id: 's1' },
-    { id: 'copy', label: '复制路径', icon: createElement(CopyMenuIcon) },
-  ]
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent): void => {
+      const target = event.target
+      if (target instanceof Node && panelRef.current?.contains(target) === true) return
+      onClose()
+    }
+    const closeOnEscape = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('pointerdown', closeOutside, true)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside, true)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [onClose])
   const onSelect = (id: string): void => {
     if (id === 'explorer') {
       void revealInExplorer({ file: menu.file })
@@ -1053,21 +1069,25 @@ function ReferenceMenu({ menu, props, onClose }: { menu: any; props: any; onClos
     }
     onClose()
   }
-  return createElement('span', { 'data-coderef-menu': 'true' },
-    createElement(Menu as any, {
-      open: true,
-      autoFocus: true,
-      portal: true,
-      dense: true,
-      compact: true,
-      align: 'start',
-      side: 'bottom',
-      anchor: createElement('span', { style: { position: 'fixed', left, top, width: 0, height: 0 } }),
-      getAnchorRect: () => new DOMRect(left, top, 0, 0),
-      items,
-      onSelect,
-      onClose,
-    }))
+  return createElement('div', {
+    className: 'dcr-menu',
+    role: 'menu',
+    'data-coderef-menu': 'true',
+    ref: panelRef,
+    style: { left: `${left}px`, top: `${top}px`, width: `${width}px` },
+  },
+  createElement('div', { className: 'dcr-menu-title', title: menu.file }, menu.file),
+  createElement('button', {
+    type: 'button',
+    role: 'menuitem',
+    onClick: () => onSelect('explorer'),
+  }, createElement(FolderMenuIcon), createElement('span', null, '在资源管理器中打开')),
+  createElement('div', { className: 'dcr-menu-sep' }),
+  createElement('button', {
+    type: 'button',
+    role: 'menuitem',
+    onClick: () => onSelect('copy'),
+  }, createElement(CopyMenuIcon), createElement('span', null, '复制路径')))
 }
 
 function commandDisplayLabel(command: string): string {
