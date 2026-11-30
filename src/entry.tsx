@@ -16,7 +16,7 @@
  */
 import { Component, createElement, Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { DisclosureRow, IconCopyOutline16, IconFolderOpenOutline16, IconThinkOutline14, Menu } from '@deepseek-ai/dsh-client-ui-primitives'
+import { DisclosureRow, IconThinkOutline14, Menu } from '@deepseek-ai/dsh-client-ui-primitives'
 import { MarkdownText } from './fork/MarkdownText.tsx'
 import type { MarkdownCommandMentions, MarkdownFileMentions, MarkdownLabels, MarkdownTextMentions, TextMention } from './fork/render.tsx'
 import { STYLES } from './styles.ts'
@@ -1036,14 +1036,14 @@ function relativeForFooter(absPath: string, cwd: string | undefined): string {
 
 /** Right-click menu: native DSH Menu; external IDEs are intentionally absent. */
 function ReferenceMenu({ menu, props, onClose }: { menu: any; props: any; onClose: () => void }): ReactNode {
-  if (menu === null) return null
+  if (menu === null || Menu === undefined) return null
   const width = 240
   const left = Math.max(8, Math.min(menu.x, (typeof window === 'undefined' ? 1200 : window.innerWidth) - width - 8))
   const top = Math.max(8, Math.min(menu.y, (typeof window === 'undefined' ? 800 : window.innerHeight) - 120))
   const items: any[] = [
-    { id: 'explorer', label: '在资源管理器中打开', icon: createElement(IconFolderOpenOutline16 as any, { size: 16 }) },
+    { id: 'explorer', label: '在资源管理器中打开', icon: createElement(FolderMenuIcon) },
     { type: 'separator', id: 's1' },
-    { id: 'copy', label: '复制路径', icon: createElement(IconCopyOutline16 as any, { size: 16 }) },
+    { id: 'copy', label: '复制路径', icon: createElement(CopyMenuIcon) },
   ]
   const onSelect = (id: string): void => {
     if (id === 'explorer') {
@@ -1090,6 +1090,21 @@ function svgIcon(className: string, paths: ReactNode[]): ReactNode {
     'aria-hidden': 'true',
     focusable: 'false',
   }, ...paths)
+}
+
+/** Local menu icons; never depend on a primitives export being present. */
+function FolderMenuIcon(): ReactNode {
+  return svgIcon('dcr-menu-icon', [
+    createElement('path', { key: 'a', d: 'M1.8 4.2h4l1.3 1.4h7.1v7.2H1.8z' }),
+    createElement('path', { key: 'b', d: 'M1.8 5.6h12.4' }),
+  ])
+}
+
+function CopyMenuIcon(): ReactNode {
+  return svgIcon('dcr-menu-icon', [
+    createElement('rect', { key: 'a', x: 5.2, y: 2.2, width: 8, height: 9, rx: 1.2 }),
+    createElement('path', { key: 'b', d: 'M10.8 11.2v1.2a1.2 1.2 0 0 1-1.2 1.2H4.2A1.2 1.2 0 0 1 3 12.4V6.2A1.2 1.2 0 0 1 4.2 5h1.2' }),
+  ])
 }
 
 function CodeRefIcon(): ReactNode {
@@ -1578,7 +1593,8 @@ const CoderefRenderer = memo(function CoderefRenderer(props: any): ReactNode {
     : null,
   menu === null
     ? null
-    : createElement(ReferenceMenu, { menu, props, onClose: () => setMenu(null) }),
+    : createElement(MenuErrorBoundary, null,
+      createElement(ReferenceMenu, { menu, props, onClose: () => setMenu(null) })),
   openingFile === null
     ? null
     : createElement('div', {
@@ -1612,6 +1628,25 @@ class RendererErrorBoundary extends Component<{ fallbackText: string; children?:
       return createElement('pre', { className: 'dcr-fallback' }, this.props.fallbackText)
     }
     return this.props.children
+  }
+}
+
+/** A broken context-menu primitive must never take the whole Markdown answer down. */
+class MenuErrorBoundary extends Component<{ children?: ReactNode }, { failed: boolean }> {
+  constructor(props: any) {
+    super(props)
+    this.state = { failed: false }
+  }
+  static getDerivedStateFromError(): { failed: boolean } {
+    return { failed: true }
+  }
+  componentDidCatch(error: any, info: any): void {
+    debug.lastMenuError = String(error?.stack ?? error?.message ?? error)
+    debug.lastMenuComponentStack = String(info?.componentStack ?? '')
+    this.setState({ failed: true })
+  }
+  render(): ReactNode {
+    return this.state.failed ? null : this.props.children
   }
 }
 
