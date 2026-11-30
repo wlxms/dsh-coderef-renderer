@@ -476,6 +476,11 @@ const BOLD_BLACKLIST = new Set([
   'enum', 'const', 'let', 'var', 'async', 'await', 'export', 'import', 'default',
 ])
 const INLINE_PATH_HINT = /[\\/]|\.(?:tsx?|jsx?|mjs|cjs|json|md|py|go|rs|java|kt|cs|rb|php|swift|scala|lua|ya?ml|toml)(?::\d+(?:-\d+)?)?$/i
+
+function looksLikePathToken(value: string): boolean {
+  const raw = String(value).trim()
+  return raw !== '' && !/[\s(){}[\];=]/.test(raw) && INLINE_PATH_HINT.test(raw)
+}
 const INLINE_IDENTIFIER = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*(?:\(\))?$/
 const INLINE_BLACKLIST = new Set([
   'node', 'npx', 'pnpm', 'npm', 'git', 'cd', 'stock', 'line', 'seq', 'mentions', 'props',
@@ -546,8 +551,13 @@ function collectTokens(blocks: any[]): { bold: string[]; inline: string[] } {
     // link them, then decorate the rendered code nodes below.
     const fence = /```[^\n]*\n([\s\S]*?)```/g
     while ((match = fence.exec(block.text)) !== null) {
-      const identifiers = match[1]!.match(/[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*/g) ?? []
+      const source = match[1]!
+      // Keep a path as one token. Splitting Foo.cs into Foo + cs is exactly how
+      // a missing file used to drift onto an unrelated symbol.
+      for (const pathToken of source.match(PATH_TOKEN_RE) ?? []) addInline(pathToken)
+      const identifiers = source.match(/[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*/g) ?? []
       for (const identifier of identifiers) {
+        if (looksLikePathToken(identifier)) continue
         addInline(identifier)
         if (identifier.includes('.')) {
           for (const part of identifier.split('.')) addInline(part)
@@ -598,7 +608,7 @@ function decorateCodeBlocks(
       while ((token = tokenPattern.exec(value)) !== null) {
         const start = token.index
         const end = start + token[0].length
-        if (covers(start, end)) continue
+        if (covers(start, end) || looksLikePathToken(token[0])) continue
         const mention = mentions.resolve(token[0])
         if (mention !== undefined && hits.has(token[0])) {
           spans.push({ start, end, label: mention.label, title: mention.title, open: mention.open })
@@ -859,7 +869,9 @@ function createTextMatcher(ledger: any, cwd: string | undefined, props: any, run
   return {
     match(text: string): TextMention[] {
       const spans: Array<{ start: number; end: number; kind: TextMention['kind']; payload: any; token: string }> = []
+      const pathRanges: Array<{ start: number; end: number }> = []
       const overlaps = (start: number, end: number): boolean => spans.some(span => start < span.end && end > span.start)
+      const insidePath = (start: number, end: number): boolean => pathRanges.some(range => start < range.end && end > range.start)
 
       WEB_URL_RE.lastIndex = 0
       let match: RegExpExecArray | null
@@ -892,6 +904,9 @@ function createTextMatcher(ledger: any, cwd: string | undefined, props: any, run
         const end = start + match[0].length
         if (start > 0 && /[\w$]/.test(text[start - 1]!)) continue
         if (end < text.length && /[\w$]/.test(text[end]!)) continue
+        // Remember the whole path even when it has no ledger hit. A missing
+        // Foo.cs must not be rediscovered as two unrelated symbols Foo + cs.
+        pathRanges.push({ start, end })
         if (overlaps(start, end)) continue
         const resolved = resolveFileToken(match[0])
         if (resolved === undefined) continue
@@ -901,7 +916,7 @@ function createTextMatcher(ledger: any, cwd: string | undefined, props: any, run
       while ((match = SYMBOL_TOKEN_RE.exec(text)) !== null) {
         const start = match.index
         const end = start + match[0].length
-        if (overlaps(start, end)) continue
+        if (overlaps(start, end) || insidePath(start, end)) continue
         if (start > 0 && /[\w$/\\]/.test(text[start - 1]!)) continue
         const list = symbolByName.get(match[0])
         if (list === undefined || list.length === 0) continue
@@ -1440,7 +1455,7 @@ const CoderefRenderer = memo(function CoderefRenderer(props: any): ReactNode {
         while ((token = pattern.exec(value)) !== null) {
           const start = token.index
           const end = start + token[0].length
-          if (covered(start, end) || !hits.has(token[0])) continue
+          if (covered(start, end) || looksLikePathToken(token[0]) || !hits.has(token[0])) continue
           const mention = mentions.resolve(token[0])
           if (mention === undefined) continue
           spans.push({
