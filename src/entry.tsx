@@ -475,7 +475,7 @@ const BOLD_BLACKLIST = new Set([
   'true', 'false', 'null', 'undefined', 'return', 'class', 'function', 'interface', 'type',
   'enum', 'const', 'let', 'var', 'async', 'await', 'export', 'import', 'default',
 ])
-const INLINE_PATH_HINT = /[\\/]|\.(?:tsx?|jsx?|mjs|cjs|json|md|py|go|rs|java|kt|cs|rb|php|swift|scala|lua|ya?ml|toml)(?::\d+(?:-\d+)?)?$/i
+const INLINE_PATH_HINT = /[\\/]|\.(?:tsx?|jsx?|mjs|cjs|json|md|py|go|rs|java|kt|cs|rb|php|erl|hrl|ex|exs|eex|heex|clj|cljs|edn|dart|fs|fsx|vb|pl|pm|r|jl|nim|zig|v|sv|vhd|vhdl|tcl|awk|cmake|mk|gradle|lock|sum|mod|properties|env|config|swift|scala|lua|ya?ml|toml)(?::\d+(?:-\d+)?)?$/i
 
 function looksLikePathToken(value: string): boolean {
   const raw = String(value).trim()
@@ -512,7 +512,7 @@ function isInlineCandidate(value: string): boolean {
     if (/[A-Z]/.test(text) || text.includes('.')) return true
   }
   if (text.length > 200 || /^[<{[*#]/.test(text)) return false
-  const pathInside = /(?:[A-Za-z]:)?(?:[\w.$@-]+[\\/])*[\w.$@-]+\.(?:tsx?|jsx?|mjs|cjs|json|md|py|go|rs|java|kt|cs|rb|php|swift|scala|lua|ya?ml|toml)(?::\d+(?:-\d+)?)?/i.test(text)
+  const pathInside = /(?:[A-Za-z]:)?(?:[\w.$@-]+[\\/])*[\w.$@-]+\.(?:tsx?|jsx?|mjs|cjs|json|md|py|go|rs|java|kt|cs|rb|php|erl|hrl|ex|exs|eex|heex|clj|cljs|edn|dart|fs|fsx|vb|pl|pm|r|jl|nim|zig|v|sv|vhd|vhdl|tcl|awk|cmake|mk|gradle|lock|sum|mod|properties|env|config|swift|scala|lua|ya?ml|toml)(?::\d+(?:-\d+)?)?/i.test(text)
   const symbolWithLine = /\b[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*\s*:\s*\d+/.test(text)
   const dottedUpper = /\b[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+/.test(text) && /[A-Z]/.test(text)
   const callUpper = /\b[A-Za-z_$][\w$]*\s*\(/.test(text) && /[A-Z]/.test(text)
@@ -693,7 +693,7 @@ function parseCoderefHref(href: string): any {
 
 // ───────────────────────── prose reference matcher ─────────────────────────
 const WEB_URL_RE = /https?:\/\/[^\s<>"'`)\]]+/g
-const PATH_TOKEN_RE = /(?:[A-Za-z]:[\\/]|\.{0,2}[\\/])?(?:[\w.$@-]+[\\/])*[\w.$@-]+\.(?:tsx?|jsx?|mjs|cjs|json|md|py|go|rs|java|kt|cs|rb|php|swift|scala|lua|ya?ml|toml)(?::\d+(?:-\d+)?)?/g
+const PATH_TOKEN_RE = /(?:[A-Za-z]:[\\/]|\.{0,2}[\\/])?(?:[\w.$@-]+[\\/])*[\w.$@-]+\.(?:tsx?|jsx?|mjs|cjs|json|md|py|go|rs|java|kt|cs|rb|php|erl|hrl|ex|exs|eex|heex|clj|cljs|edn|dart|fs|fsx|vb|pl|pm|r|jl|nim|zig|v|sv|vhd|vhdl|tcl|awk|cmake|mk|gradle|lock|sum|mod|properties|env|config|swift|scala|lua|ya?ml|toml)(?::\d+(?:-\d+)?)?/g
 const SYMBOL_TOKEN_RE = /[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*/g
 
 function normalizeMatchPath(value: string): string {
@@ -1736,5 +1736,6 @@ export function __resetState(): void {
 
 export const name = PLUGIN_ID
 export const version = VERSION
+
 
 
