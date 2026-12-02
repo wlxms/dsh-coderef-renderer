@@ -481,6 +481,19 @@ function looksLikePathToken(value: string): boolean {
   const raw = String(value).trim()
   return raw !== '' && !/[\s(){}[\];=]/.test(raw) && INLINE_PATH_HINT.test(raw)
 }
+
+function tokenFileExtension(value: string): string | undefined {
+  const base = String(value).replace(/\\/g, '/').replace(/:\d+(?:-\d+)?$/, '')
+  const match = /\.([A-Za-z0-9]{1,12})$/.exec(base)
+  return match?.[1]?.toLowerCase()
+}
+
+/** A file-looking label must never resolve to a different file type. */
+function extensionMatchesToken(token: string, file: string): boolean {
+  const expected = tokenFileExtension(token)
+  if (expected === undefined) return true
+  return tokenFileExtension(file) === expected
+}
 const INLINE_IDENTIFIER = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*(?:\(\))?$/
 const INLINE_BLACKLIST = new Set([
   'node', 'npx', 'pnpm', 'npm', 'git', 'cd', 'stock', 'line', 'seq', 'mentions', 'props',
@@ -1466,6 +1479,8 @@ const CoderefRenderer = memo(function CoderefRenderer(props: any): ReactNode {
       }
       const hit = hits.get(value)
       if (hit === undefined) return undefined
+      // Never accept a same-named but different file type (cfg_task.erl -> .cs).
+      if (looksLikePathToken(value) && !extensionMatchesToken(value, hit.file)) return undefined
       return {
         label: hit.file,
         title: formatTitle(hit),
