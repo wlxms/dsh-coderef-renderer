@@ -1433,9 +1433,12 @@ const CoderefRenderer = memo(function CoderefRenderer(props: any): ReactNode {
         // retry a couple of times so later-ready symbols become links too.
         const unresolved = next instanceof Map
           && [...next.values()].some((item: any) => item !== null && typeof item === 'object' && item.status === 'unresolved')
-        if (unresolved && resolveRetry < 4) {
+        // A single retry covers the cold workspace-index window. Four retries
+        // made every message with one unresolved word re-scan the whole
+        // evidence ledger four extra times.
+        if (unresolved && resolveRetry < 1) {
           if (resolveRetryTimer.current !== null) clearTimeout(resolveRetryTimer.current)
-          resolveRetryTimer.current = setTimeout(() => { setResolveRetry(value => value + 1) }, 4000)
+          resolveRetryTimer.current = setTimeout(() => { setResolveRetry(value => value + 1) }, 3000)
         }
       })
       .catch((error: any) => {
